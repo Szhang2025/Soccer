@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soccer Player Performance Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #f0f0f0;
+            --accent: #e63946;
+            --text: #333;
+            --light: #fff;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #1e3a8a);
+            color: var(--light);
+            padding: 20px 0;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+        }
+        
+        .player-selector {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px var(--shadow);
+            height: fit-content;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .player-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .player-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .player-item:hover {
+            background-color: var(--secondary);
+        }
+        
+        .player-item.active {
+            background-color: var(--primary);
+            color: var(--light);
+        }
+        
+        .player-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .player-position {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .data-upload-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .upload-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background-color: #1e3a8a;
+        }
+        
+        .performance-dashboard {
+            background-color: var(--light);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+        
+        .player-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .player-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-right: 20px;
+        }
+        
+        .player-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .player-details {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .detail-item {
+            background-color: var(--secondary);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px var(--shadow);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .chart-container {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .chart-controls select, .chart-controls button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        .chart-controls button.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+        
+        .recent-matches {
+            margin-top: 30px;
+        }
+        
+        .matches-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .matches-table th, .matches-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .matches-table th {
+            background-color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .rating {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .rating-high {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .rating-medium {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .rating-low {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #ddd;
+            color: #333;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .player-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .player-avatar {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .chart-controls {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <h1>Soccer Player Performance Tracker</h1>
+                    <div class="subtitle">Monitor and analyze player statistics over time</div>
+                </div>
+                <div class="logo">⚽</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <div class="player-selector">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search players...">
+                </div>
+                <div class="player-list" id="playerList">
+                    <!-- Player list will be populated by JavaScript -->
+                </div>
+                <div class="data-upload-section">
+                    <button class="upload-btn" id="uploadDataBtn">Upload Player Data</button>
+                </div>
+            </div>
+            
+            <div class="performance-dashboard">
+                <div id="emptyState" class="empty-state">
+                    <i>👤</i>
+                    <h3>Select a Player</h3>
+                    <p>Choose a player from the list to view their performance statistics</p>
+                </div>
+                
+                <div id="playerDashboard" style="display: none;">
+                    <div class="player-header">
+                        <div class="player-avatar" id="playerAvatar">?</div>
+                        <div class="player-info">
+                            <h2 id="playerFullName">Player Name</h2>
+                            <div class="player-details">
+                                <div class="detail-item" id="playerPosition">Position</div>
+                                <div class="detail-item" id="playerAge">Age</div>
+                                <div class="detail-item" id="playerTeam">Team</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Matches Played</div>
+                            <div class="stat-value" id="statMatches">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Goals</div>
+                            <div class="stat-value" id="statGoals">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Assists</div>
+                            <div class="stat-value" id="statAssists">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Avg. Rating</div>
+                            <div class="stat-value" id="statRating">0.0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Performance Over Time</h3>
+                            <div class="chart-controls">
+                                <select id="metricSelect">
+                                    <option value="goals">Goals</option>
+                                    <option value="assists">Assists</option>
+                                    <option value="points">Points</option>
+                                    <option value="rebounds">Rebounds</option>
+                                    <option value="rating">Rating</option>
+                                </select>
+                                <button id="timeWeek" class="active">1W</button>
+                                <button id="timeMonth">1M</button>
+                                <button id="timeSeason">Season</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="recent-matches">
+                        <h3>Recent Matches</h3>
+                        <table class="matches-table" id="matchesTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Opponent</th>
+                                    <th>Result</th>
+                                    <th>Goals</th>
+                                    <th>Assists</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Match data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload Player Performance Data</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form class="upload-form" id="uploadForm">
+                <div class="form-group">
+                    <label for="uploadPlayer">Select Player</label>
+                    <select id="uploadPlayer" required>
+                        <option value="">-- Select a player --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="matchDate">Match Date</label>
+                    <input type="date" id="matchDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="opponent">Opponent</label>
+                    <input type="text" id="opponent" required>
+                </div>
+                <div class="form-group">
+                    <label for="goals">Goals</label>
+                    <input type="number" id="goals" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="assists">Assists</label>
+                    <input type="number" id="assists" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="points">Points</label>
+                    <input type="number" id="points" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="rebounds">Rebounds</label>
+                    <input type="number" id="rebounds" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="rating">Performance Rating (1-10)</label>
+                    <input type="number" id="rating" min="1" max="10" step="0.1" value="5.0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelUpload">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample player data
+        const players = [
+            {
+                id: 1,
+                firstName: "Lionel",
+                lastName: "Messi",
+                position: "Forward",
+                age: 36,
+                team: "Inter Miami",
+                avatar: "LM",
+                matchesPlayed: 28,
+                goals: 18,
+                assists: 12,
+                avgRating: 8.7,
+                performanceData: [
+                    { date: "2023-11-05", opponent: "NY Red Bulls", goals: 1, assists: 1, points: 3, rebounds: 2, rating: 8.5 },
+                    { date: "2023-10-28", opponent: "LA Galaxy", goals: 0, assists: 1, points: 1, rebounds: 1, rating: 7.8 },
+                    { date: "2023-10-21", opponent: "Atlanta United", goals: 2, assists: 0, points: 6, rebounds: 3, rating: 9.2 },
+                    { date: "2023-10-14", opponent: "DC United", goals: 1, assists: 0, points: 3, rebounds: 2, rating: 8.0 },
+                    { date: "2023-10-07", opponent: "Chicago Fire", goals: 0, assists: 0, points: 0, rebounds: 1, rating: 6.5 },
+                    { date: "2023-09-30", opponent: "New England", goals: 1, assists: 2, points: 5, rebounds: 2, rating: 8.8 },
+                    { date: "2023-09-23", opponent: "Orlando City", goals: 2, assists: 1, points: 7, rebounds: 3, rating: 9.0 }
+                ]
+            },
+            {
+                id: 2,
+                firstName: "Cristiano",
+                lastName: "Ronaldo",
+                position: "Forward",
+                age: 38,
+                team: "Al Nassr",
+                avatar: "CR",
+                matchesPlayed: 32,
+                goals: 25,
+                assists: 8,
+                avgRating: 8.5,
+                performanceData: [
+                    { date: "2023-11-08", opponent: "Al Hilal", goals: 2, assists: 0, points: 6, rebounds: 1, rating: 9.0 },
+                    { date: "2023-11-01", opponent: "Al Ittihad", goals: 1, assists: 1, points: 4, rebounds: 2, rating: 8.2 },
+                    { date: "2023-10-25", opponent: "Al Shabab", goals: 3, assists: 0, points: 9, rebounds: 2, rating: 9.5 },
+                    { date: "2023-10-18", opponent: "Al Fateh", goals: 1, assists: 0, points: 3, rebounds: 1, rating: 7.8 },
+                    { date: "2023-10-11", opponent: "Al Taawoun", goals: 0, assists: 1, points: 1, rebounds: 0, rating: 7.0 },
+                    { date: "2023-10-04", opponent: "Al Wehda", goals: 2, assists: 0, points: 6, rebounds: 1, rating: 8.5 }
+                ]
+            }
+        ];
+
+        // DOM elements
+        const playerList = document.getElementById('playerList');
+        const searchInput = document.getElementById('searchInput');
+        const emptyState = document.getElementById('emptyState');
+        const playerDashboard = document.getElementById('playerDashboard');
+        const uploadModal = document.getElementById('uploadModal');
+        const uploadForm = document.getElementById('uploadForm');
+        const uploadPlayerSelect = document.getElementById('uploadPlayer');
+        const cancelUploadBtn = document.getElementById('cancelUpload');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const uploadDataBtn = document.getElementById('uploadDataBtn');
+        
+        // Chart variables
+        let performanceChart = null;
+        let selectedPlayer = null;
+        let selectedMetric = 'goals';
+        let selectedTimeRange = 'week';
+
+        // Populate player list
+        function populatePlayerList(filteredPlayers = players) {
+            playerList.innerHTML = '';
+            
+            if (filteredPlayers.length === 0) {
+                playerList.innerHTML = '<div class="player-item">No players found</div>';
+                return;
+            }
+            
+            filteredPlayers.forEach(player => {
+                const playerItem = document.createElement('div');
+                playerItem.className = 'player-item';
+                playerItem.innerHTML = `
+                    <div class="player-name">${player.firstName} ${player.lastName}</div>
+                    <div class="player-position">${player.position} • ${player.team}</div>
+                `;
+                playerItem.addEventListener('click', () => selectPlayer(player));
+                playerList.appendChild(playerItem);
+            });
+        }
+        
+        // Populate upload player select
+        function populateUploadPlayerSelect() {
+            uploadPlayerSelect.innerHTML = '<option value="">-- Select a player --</option>';
+            players.forEach(player => {
+                const option = document.createElement('option');
+                option.value = player.id;
+                option.textContent = `${player.firstName} ${player.lastName}`;
+                uploadPlayerSelect.appendChild(option);
+            });
+        }
+        
+        // Select a player and display their data
+        function selectPlayer(player) {
+            selectedPlayer = player;
+            
+            // Update active state in player list
+            document.querySelectorAll('.player-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Hide empty state and show dashboard
+            emptyState.style.display = 'none';
+            playerDashboard.style.display = 'block';
+            
+            // Update player header
+            document.getElementById('playerAvatar').textContent = player.avatar;
+            document.getElementById('playerFullName').textContent = `${player.firstName} ${player.lastName}`;
+            document.getElementById('playerPosition').textContent = player.position;
+            document.getElementById('playerAge').textContent = `${player.age} years`;
+            document.getElementById('playerTeam').textContent = player.team;
+            
+            // Update stats
+            updatePlayerStats(player);
+            
+            // Update performance chart
+            updatePerformanceChart(player);
+            
+            // Update recent matches table
+            updateMatchesTable(player.performanceData);
+        }
+        
+        // Update player statistics
+        function updatePlayerStats(player) {
+            const matches = player.performanceData.length;
+            const goals = player.performanceData.reduce((sum, match) => sum + match.goals, 0);
+            const assists = player.performanceData.reduce((sum, match) => sum + match.assists, 0);
+            const avgRating = player.performanceData.reduce((sum, match) => sum + match.rating, 0) / matches;
+            
+            document.getElementById('statMatches').textContent = matches;
+            document.getElementById('statGoals').textContent = goals;
+            document.getElementById('statAssists').textContent = assists;
+            document.getElementById('statRating').textContent = avgRating.toFixed(1);
+        }
+        
+        // Update performance chart
+        function updatePerformanceChart(player) {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Filter data based on time range
+            const filteredData = filterDataByTimeRange(player.performanceData, selectedTimeRange);
+            
+            // Prepare chart data
+            const labels = filteredData.map(match => {
+                const date = new Date(match.date);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            });
+            
+            const data = filteredData.map(match => match[selectedMetric]);
+            
+            // Destroy existing chart if it exists
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+            
+            // Create new chart
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: selectedMetric.charAt(0).toUpperCase() + selectedMetric.slice(1),
+                        data: data,
+                        borderColor: '#2c5aa0',
+                        backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Filter data by time range
+        function filterDataByTimeRange(data, range) {
+            const now = new Date();
+            let cutoffDate = new Date();
+            
+            switch(range) {
+                case 'week':
+                    cutoffDate.setDate(now.getDate() - 7);
+                    break;
+                case 'month':
+                    cutoffDate.setMonth(now.getMonth() - 1);
+                    break;
+                case 'season':
+                    // For demo, show all data
+                    return data;
+                default:
+                    return data;
+            }
+            
+            return data.filter(match => {
+                const matchDate = new Date(match.date);
+                return matchDate >= cutoffDate;
+            });
+        }
+        
+        // Update recent matches table
+        function updateMatchesTable(matches) {
+            const tableBody = document.querySelector('#matchesTable tbody');
+            tableBody.innerHTML = '';
+            
+            // Sort matches by date (newest first)
+            const sortedMatches = [...matches].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedMatches.forEach(match => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const matchDate = new Date(match.date);
+                const formattedDate = matchDate.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                // Determine rating class
+                let ratingClass = 'rating-medium';
+                if (match.rating >= 8.5) ratingClass = 'rating-high';
+                else if (match.rating < 7.0) ratingClass = 'rating-low';
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${match.opponent}</td>
+                    <td>${match.goals > 0 ? 'W' : 'L'} ${match.goals}-0</td>
+                    <td>${match.goals}</td>
+                    <td>${match.assists}</td>
+                    <td><span class="rating ${ratingClass}">${match.rating}</span></td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Open upload modal
+        function openUploadModal() {
+            uploadModal.style.display = 'flex';
+        }
+        
+        // Close upload modal
+        function closeUploadModal() {
+            uploadModal.style.display = 'none';
+            uploadForm.reset();
+        }
+        
+        // Handle data upload
+        function handleDataUpload(event) {
+            event.preventDefault();
+            
+            const playerId = parseInt(uploadPlayerSelect.value);
+            const matchDate = document.getElementById('matchDate').value;
+            const opponent = document.getElementById('opponent').value;
+            const goals = parseInt(document.getElementById('goals').value);
+            const assists = parseInt(document.getElementById('assists').value);
+            const points = parseInt(document.getElementById('points').value);
+            const rebounds = parseInt(document.getElementById('rebounds').value);
+            const rating = parseFloat(document.getElementById('rating').value);
+            
+            // Find the player
+            const player = players.find(p => p.id === playerId);
+            if (!player) {
+                alert('Please select a valid player');
+                return;
+            }
+            
+            // Add the new performance data
+            player.performanceData.unshift({
+                date: matchDate,
+                opponent,
+                goals,
+                assists,
+                points,
+                rebounds,
+                rating
+            });
+            
+            // Update player stats
+            player.matchesPlayed = player.performanceData.length;
+            player.goals = player.performanceData.reduce((sum, match) => sum + match.goals, 0);
+            player.assists = player.performanceData.reduce((sum, match) => sum + match.assists, 0);
+            player.avgRating = player.performanceData.reduce((sum, match) => sum + match.rating, 0) / player.performanceData.length;
+            
+            // If this player is currently selected, update the display
+            if (selectedPlayer && selectedPlayer.id === playerId) {
+                updatePlayerStats(player);
+                updatePerformanceChart(player);
+                updateMatchesTable(player.performanceData);
+            }
+            
+            // Close the modal
+            closeUploadModal();
+            
+            // Show success message
+            alert('Performance data uploaded successfully!');
+        }
+        
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const filteredPlayers = players.filter(player => 
+                player.firstName.toLowerCase().includes(searchTerm) || 
+                player.lastName.toLowerCase().includes(searchTerm) ||
+                player.team.toLowerCase().includes(searchTerm) ||
+                player.position.toLowerCase().includes(searchTerm)
+            );
+            
+            populatePlayerList(filteredPlayers);
+        });
+        
+        // Chart controls
+        document.getElementById('metricSelect').addEventListener('change', function() {
+            selectedMetric = this.value;
+            if (selectedPlayer) {
+                updatePerformanceChart(selectedPlayer);
+            }
+        });
+        
+        // Time range buttons
+        document.querySelectorAll('.chart-controls button').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active state
+                document.querySelectorAll('.chart-controls button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Update time range
+                selectedTimeRange = this.id.replace('time', '').toLowerCase();
+                if (selectedPlayer) {
+                    updatePerformanceChart(selectedPlayer);
+                }
+            });
+        });
+        
+        // Modal events
+        uploadDataBtn.addEventListener('click', openUploadModal);
+        closeModalBtn.addEventListener('click', closeUploadModal);
+        cancelUploadBtn.addEventListener('click', closeUploadModal);
+        uploadForm.addEventListener('submit', handleDataUpload);
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === uploadModal) {
+                closeUploadModal();
+            }
+        });
+        
+        // Initialize the app
+        populatePlayerList();
+        populateUploadPlayerSelect();
+    </script>
+</body>
+</html>
